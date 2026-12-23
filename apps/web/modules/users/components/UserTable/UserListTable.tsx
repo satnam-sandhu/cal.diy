@@ -32,7 +32,7 @@ import {
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { parseAsBoolean, useQueryState } from "nuqs";
-import posthog from "posthog-js";
+import { trackEvent } from "@calcom/lib/cauldron";
 import { useMemo, useReducer, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -772,7 +772,7 @@ function UserListTableContent({
                       showModal: true,
                     },
                   });
-                  posthog.capture("add_organization_member_clicked");
+                  trackEvent("add_organization_member_clicked");
                 }}
                 data-testid="new-organization-member-button">
                 {t("add")}

@@ -19165,6 +19165,7 @@ __metadata:
     c8: "npm:7.13.0"
     checkly: "npm:latest"
     dotenv-checker: "npm:1.1.5"
+    helix-cauldron: "npm:0.1.0"
     husky: "npm:9.1.7"
     i18n-unused: "npm:0.13.0"
     jest-diff: "npm:29.7.0"
@@ -25481,6 +25482,13 @@ __metadata:
   version: 4.0.3
   resolution: "headers-polyfill@npm:4.0.3"
   checksum: 10/3a008aa2ef71591e2077706efb48db1b2729b90cf646cc217f9b69744e35cca4ba463f39debb6000904aa7de4fada2e5cc682463025d26bcc469c1d99fa5af27
+  languageName: node
+  linkType: hard
+
+"helix-cauldron@npm:0.1.0":
+  version: 0.1.0
+  resolution: "helix-cauldron@npm:0.1.0"
+  checksum: 10/c784e8cff790a368d6afb9f95faff06f877fdcca38ca568a96cfe0de4bf8ee0f6fc9867ebd4cf0fb2509ac54bb2eddbd0bf9b657b371a8f2d362f672ff74d8e3
   languageName: node
   linkType: hard
 

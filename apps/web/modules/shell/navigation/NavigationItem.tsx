@@ -9,7 +9,7 @@ import { SkeletonText } from "@calcom/ui/components/skeleton";
 import { Tooltip } from "@calcom/ui/components/tooltip";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import posthog from "posthog-js";
+import { trackEvent } from "@calcom/lib/cauldron";
 import type React from "react";
 import { Fragment, useEffect, useState } from "react";
 import { useShouldDisplayNavigationItem } from "./useShouldDisplayNavigationItem";
@@ -33,7 +33,7 @@ const usePersistedExpansionState = (itemName: string) => {
 };
 
 const trackNavigationClick = (itemName: string, parentItemName?: string) => {
-  posthog.capture("navigation_item_clicked", {
+  trackEvent("navigation_item_clicked", {
     item_name: itemName,
     parent_name: parentItemName,
   });

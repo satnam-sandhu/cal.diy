@@ -8,7 +8,7 @@ import type { IconName } from "@calcom/ui/components/icon";
 import { RadioAreaGroup } from "@calcom/ui/components/radio";
 import { AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
-import posthog from "posthog-js";
+import { trackEvent } from "@calcom/lib/cauldron";
 import { useEffect, useRef, useTransition } from "react";
 import { OnboardingCard } from "../components/OnboardingCard";
 import { OnboardingLayout } from "../components/OnboardingLayout";
@@ -70,7 +70,7 @@ export const OnboardingView = ({ userEmail }: OnboardingViewProps) => {
 
   const handleContinue = () => {
     if (selectedPlan) {
-      posthog.capture("onboarding_plan_continue_clicked", {
+      trackEvent("onboarding_plan_continue_clicked", {
         plan_type: selectedPlan,
       });
     }
@@ -166,7 +166,7 @@ export const OnboardingView = ({ userEmail }: OnboardingViewProps) => {
                 onValueChange={(value) => {
                   const planType = value as PlanType;
                   setSelectedPlan(planType);
-                  posthog.capture("onboarding_plan_selected", {
+                  trackEvent("onboarding_plan_selected", {
                     plan_type: planType,
                   });
                 }}
