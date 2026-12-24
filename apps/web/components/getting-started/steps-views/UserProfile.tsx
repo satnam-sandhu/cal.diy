@@ -18,6 +18,8 @@ import { Label } from "@calcom/ui/components/form";
 import { ImageUploader } from "@calcom/ui/components/image-uploader";
 import { showToast } from "@calcom/ui/components/toast";
 
+import { cauldron, recordExposure, selectArm } from "@lib/cauldron";
+
 type FormData = {
   bio: string;
 };
@@ -69,8 +71,21 @@ const UserProfile = ({ user }: UserProfileProps) => {
       posthog.capture("onboarding_completed");
 
       await utils.viewer.me.get.refetch();
+
+      const personId = user?.id ? String(user.id) : cauldron.anonymousId;
+      const arm = selectArm(personId);
+      recordExposure(personId, arm);
+
       const redirectUrl = localStorage.getItem("onBoardingRedirect");
       localStorage.removeItem("onBoardingRedirect");
+
+      if (arm === "treatment") {
+        // Route to the first/default event type booking page so the user is
+        // prompted to confirm their first booking.
+        router.push(`/${user.username}/15min`);
+        return;
+      }
+
       redirectUrl ? router.push(redirectUrl) : router.push("/");
     },
     onError: () => {
