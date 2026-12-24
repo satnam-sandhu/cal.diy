@@ -10,6 +10,8 @@ import { Fragment, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { z } from "zod";
 
+import { cauldronClient } from "@lib/cauldron";
+
 import BookingPageTagManager from "@calcom/app-store/BookingPageTagManager";
 import type { getEventLocationValue } from "@calcom/app-store/locations";
 import { getSuccessPageLocationMessage, guessEventLocationType } from "@calcom/app-store/locations";
@@ -299,6 +301,7 @@ export default function Success(props: PageProps) {
   useEffect(() => {
     if (isSuccessBookingPage && !isCancelled && !needsConfirmation && !isAwaitingPayment) {
       posthog.capture("booking_confirmed");
+      cauldronClient.track("booking_confirmed");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

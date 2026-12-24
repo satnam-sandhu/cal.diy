@@ -38,6 +38,8 @@ declare namespace NodeJS {
     readonly NEXT_PUBLIC_INTERCOM_APP_ID: string | undefined;
     readonly NEXT_PUBLIC_POSTHOG_KEY: string | undefined;
     readonly NEXT_PUBLIC_POSTHOG_HOST: string | undefined;
+    readonly CAULDRON_KEY: string | undefined;
+    readonly CAULDRON_HOST: string | undefined;
     readonly TANDEM_CLIENT_ID: string | undefined;
     readonly TANDEM_CLIENT_SECRET: string | undefined;
     readonly TANDEM_BASE_URL: string | undefined;

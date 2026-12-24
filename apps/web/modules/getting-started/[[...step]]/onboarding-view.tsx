@@ -3,7 +3,7 @@
 import type { TFunction } from "i18next";
 import { signOut } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useTransition } from "react";
+import { Suspense, useEffect, useTransition } from "react";
 import { Toaster } from "sonner";
 import { z } from "zod";
 import posthog from "posthog-js";
@@ -23,6 +23,7 @@ import { ConnectedVideoStep } from "@components/getting-started/steps-views/Conn
 import { SetupAvailability } from "@components/getting-started/steps-views/SetupAvailability";
 import UserProfile from "@components/getting-started/steps-views/UserProfile";
 import { UserSettings } from "@components/getting-started/steps-views/UserSettings";
+import { getExperimentArm, recordExposureOnce } from "@lib/experiments";
 
 const INITIAL_STEP = "user-settings";
 const BASE_STEPS = [
@@ -96,6 +97,13 @@ const OnboardingPage = (props: PageProps) => {
   const router = useRouter();
   const { t } = useLocale();
   const [isNextStepLoading, startTransition] = useTransition();
+
+  const personId = String(user.id);
+  const arm = getExperimentArm(personId);
+
+  useEffect(() => {
+    recordExposureOnce(arm, personId);
+  }, [arm, personId]);
 
   const result = stepRouteSchema.safeParse({
     ...params,
@@ -195,7 +203,7 @@ const OnboardingPage = (props: PageProps) => {
               </Suspense>
             </StepCard>
 
-            {headers[currentStepIndex]?.skipText && (
+            {arm === "treatment" && headers[currentStepIndex]?.skipText && (
               <div className="flex w-full flex-row justify-center">
                 <Button
                   color="minimal"
