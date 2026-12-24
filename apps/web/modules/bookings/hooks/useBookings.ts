@@ -22,6 +22,8 @@ import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { shallow } from "zustand/shallow";
 
+import { cauldron } from "@lib/cauldron";
+
 export interface IUseBookings {
   event: {
     data?:
@@ -178,6 +180,10 @@ export const useBookings = ({ event, hashedLink, bookingForm, metadata, isBookin
         storeDecoyBooking(bookingData);
         router.push(`/booking-successful/${booking.uid}`);
         return;
+      }
+
+      if (!(booking.status === BookingStatus.PENDING && event.data?.requiresConfirmation)) {
+        cauldron.track("booking_confirmed");
       }
 
       const { uid, paymentUid } = booking;
@@ -345,6 +351,10 @@ export const useBookings = ({ event, hashedLink, bookingForm, metadata, isBookin
       if (!uid) {
         console.error("No uid returned from createRecurringBookingMutation");
         return;
+      }
+
+      if (!(booking.status === BookingStatus.PENDING && event.data?.requiresConfirmation)) {
+        cauldron.track("booking_confirmed");
       }
 
       const query = {

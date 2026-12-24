@@ -18,12 +18,35 @@ import { Label } from "@calcom/ui/components/form";
 import { ImageUploader } from "@calcom/ui/components/image-uploader";
 import { showToast } from "@calcom/ui/components/toast";
 
+import { cauldron } from "@lib/cauldron";
+
 type FormData = {
   bio: string;
 };
 
 interface UserProfileProps {
   user: RouterOutputs["viewer"]["me"]["get"];
+}
+
+const FNV_OFFSET_BASIS = 0x811c9dc5;
+const FNV_PRIME = 0x01000193;
+
+function fnv1a32(value: string): number {
+  let hash = FNV_OFFSET_BASIS;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, FNV_PRIME);
+  }
+  return hash >>> 0;
+}
+
+function getExperimentArm(personId: string): "control" | "treatment" {
+  const hash = fnv1a32(`1:${personId}`);
+  return hash % 100 < 50 ? "control" : "treatment";
+}
+
+function getExposureStorageKey(personId: string): string {
+  return `cauldron:exposure:1:${personId}`;
 }
 
 const UserProfile = ({ user }: UserProfileProps) => {
@@ -39,6 +62,8 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const router = useRouter();
   const createEventType = trpc.viewer.eventTypesHeavy.create.useMutation();
   const [firstRender, setFirstRender] = useState(true);
+  const [showBookingPrompt, setShowBookingPrompt] = useState(false);
+  const pendingRedirectRef = useRef<string | null>(null);
 
   // Create a separate mutation for avatar updates
   const avatarMutation = trpc.viewer.me.updateProfile.useMutation({
@@ -68,10 +93,25 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
       posthog.capture("onboarding_completed");
 
+      const personId = String(user.id);
+      const arm = getExperimentArm(personId);
+
+      const exposureStorageKey = getExposureStorageKey(personId);
+      if (!localStorage.getItem(exposureStorageKey)) {
+        localStorage.setItem(exposureStorageKey, "1");
+        cauldron.exposure("1", arm);
+      }
+
       await utils.viewer.me.get.refetch();
       const redirectUrl = localStorage.getItem("onBoardingRedirect");
       localStorage.removeItem("onBoardingRedirect");
-      redirectUrl ? router.push(redirectUrl) : router.push("/");
+
+      if (arm === "treatment") {
+        pendingRedirectRef.current = redirectUrl;
+        setShowBookingPrompt(true);
+      } else {
+        redirectUrl ? router.push(redirectUrl) : router.push("/");
+      }
     },
     onError: () => {
       showToast(t("problem_saving_user_profile"), "error");
@@ -113,6 +153,34 @@ const UserProfile = ({ user }: UserProfileProps) => {
       hidden: true,
     },
   ];
+
+  const handleBookingPromptBook = () => {
+    router.push("/event-types");
+  };
+
+  const handleBookingPromptDismiss = () => {
+    const redirectUrl = pendingRedirectRef.current;
+    redirectUrl ? router.push(redirectUrl) : router.push("/");
+  };
+
+  if (showBookingPrompt) {
+    return (
+      <div className="flex flex-col items-center gap-6 py-8 text-center">
+        <div>
+          <p className="font-cal text-2xl font-medium leading-7">{t("you_are_all_set")}</p>
+          <p className="text-subtle mt-2 text-sm">{t("event_types_page_subtitle")}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button color="secondary" onClick={handleBookingPromptDismiss}>
+            {t("set_up_later")}
+          </Button>
+          <Button color="primary" EndIcon="arrow-right" onClick={handleBookingPromptBook}>
+            {t("event_types_page_title")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit}>
