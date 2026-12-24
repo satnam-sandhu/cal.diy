@@ -15,6 +15,7 @@ import type { GetBookingType } from "@calcom/features/bookings/lib/get-booking";
 import type { BookerEvent, BookingResponse } from "@calcom/features/bookings/types";
 import { getFullName } from "@calcom/features/form-builder/utils";
 import { ErrorCode } from "@calcom/lib/errorCodes";
+import { trackEvent } from "@calcom/lib/cauldron";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { BookingStatus } from "@calcom/prisma/enums";
 import { useMutation } from "@tanstack/react-query";
@@ -181,6 +182,12 @@ export const useBookings = ({ event, hashedLink, bookingForm, metadata, isBookin
       }
 
       const { uid, paymentUid } = booking;
+      
+      trackEvent("booking_created", {
+        booking_uid: uid,
+        event_type_id: event.data?.id,
+        is_rescheduling: isRescheduling,
+      });
       const fullName = getFullName(bookingForm.getValues("responses.name"));
 
       const users = event.data?.subsetOfHosts?.length

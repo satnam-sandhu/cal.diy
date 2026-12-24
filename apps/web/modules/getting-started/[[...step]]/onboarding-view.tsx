@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useTransition } from "react";
 import { Toaster } from "sonner";
 import { z } from "zod";
-import posthog from "posthog-js";
+import { trackEvent } from "@calcom/lib/cauldron";
 
 import { APP_NAME } from "@calcom/lib/constants";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
@@ -134,7 +134,7 @@ const OnboardingPage = (props: PageProps) => {
   };
 
   const goToNextStep = (wasSkipped: boolean = false) => {
-    posthog.capture("onboarding_step_completed", {
+    trackEvent("onboarding_step_completed", {
       step: currentStep,
       step_index: currentStepIndex,
       from: from,
@@ -215,7 +215,7 @@ const OnboardingPage = (props: PageProps) => {
               color="minimal"
               data-testid="sign-out"
               onClick={() => {
-                posthog.capture("onboarding_sign_out_clicked", {
+                trackEvent("onboarding_sign_out_clicked", {
                   step: currentStep,
                   step_index: currentStepIndex,
                 });

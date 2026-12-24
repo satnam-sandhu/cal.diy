@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import posthog from "posthog-js";
-
+import { trackEvent } from "@calcom/lib/cauldron";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { useUrlMatchesCurrentUrl } from "@calcom/lib/hooks/useUrlMatchesCurrentUrl";
 import classNames from "@calcom/ui/classNames";
@@ -54,7 +53,7 @@ const VerticalTabItem = ({
           <Link
             onClick={(e) => {
               if (props.trackingMetadata) {
-                posthog.capture("settings_sidebar_button_clicked", props.trackingMetadata);
+                trackEvent("settings_sidebar_button_clicked", props.trackingMetadata);
               }
               if (props.onClick) {
                 e.preventDefault();

@@ -10,6 +10,10 @@ import { NotificationSoundHandler } from "@calcom/web/components/notification-so
 
 import useIsBookingPage from "@lib/hooks/useIsBookingPage";
 
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { trackEvent } from "@calcom/lib/cauldron";
+
 import { GeoProvider } from "./GeoContext";
 
 type ProvidersProps = {
@@ -20,6 +24,12 @@ type ProvidersProps = {
 };
 export function Providers({ isEmbed, children, country }: ProvidersProps) {
   const isBookingPage = useIsBookingPage();
+  
+  const pathname = usePathname();
+
+  useEffect(() => {
+    trackEvent("page_viewed", { path: pathname });
+  }, [pathname]);
 
   return (
     <GeoProvider country={country}>

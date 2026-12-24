@@ -233,5 +233,8 @@
   "syncpack": {
     "filter": "^(?!@calcom).*",
     "semverRange": ""
+  },
+  "dependencies": {
+    "helix-cauldron": "0.1.0"
   }
 }

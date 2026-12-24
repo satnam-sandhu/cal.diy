@@ -2,7 +2,7 @@
 
 import { signOut, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import posthog from "posthog-js";
+import { trackEvent } from "@calcom/lib/cauldron";
 import { useEffect } from "react";
 
 import { useFlagMap } from "@calcom/features/flags/context/provider";
@@ -47,7 +47,7 @@ function VerifyEmailPage() {
 
   useEffect(() => {
     if (data?.isVerified) {
-      posthog.capture("verify_email_already_verified", {
+      trackEvent("verify_email_already_verified", {
         onboarding_v3_enabled: flags["onboarding-v3"],
       });
       const gettingStartedPath = flags["onboarding-v3"] ? "/onboarding/getting-started" : "/getting-started";
@@ -88,7 +88,7 @@ function VerifyEmailPage() {
                     color="minimal"
                     loading={mutation.isPending}
                     onClick={() => {
-                      posthog.capture("verify_email_resend_clicked");
+                      trackEvent("verify_email_resend_clicked");
                       showToast(t("send_email"), "success");
                       mutation.mutate();
                     }}>
