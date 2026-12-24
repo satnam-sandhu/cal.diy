@@ -2,10 +2,10 @@
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@radix-ui/react-collapsible";
 import classNames from "classnames";
+import { createClient } from "helix-cauldron";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import posthog from "posthog-js";
 import { Fragment, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { z } from "zod";
@@ -70,6 +70,24 @@ import { timeZone } from "@calcom/web/lib/clock";
 
 import { usePaymentStatus } from "../hooks/usePaymentStatus";
 import type { PageProps } from "./bookings-single-view.getServerSideProps";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
+
+// Module-level org context, merged into every event by the track/identify wrapper.
+// Replaces the posthog group/alias org_id super properties.
+const orgContext: { org_id?: string } = {};
+
+// track/identify wrapper that merges org_id super properties into every event.
+const client = {
+  track: (eventName: string, properties?: Record<string, unknown>) =>
+    cauldronClient.track(eventName, { ...orgContext, ...properties }),
+  identify: (userId: string, personProperties?: Record<string, unknown>) =>
+    cauldronClient.identify(userId, { ...orgContext, ...personProperties }),
+};
 
 const stringToBoolean = z
   .string()
@@ -298,7 +316,7 @@ export default function Success(props: PageProps) {
 
   useEffect(() => {
     if (isSuccessBookingPage && !isCancelled && !needsConfirmation && !isAwaitingPayment) {
-      posthog.capture("booking_confirmed");
+      client.track("booking_confirmed", { bookingUid: bookingInfo.uid, eventTypeId: eventType.id });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

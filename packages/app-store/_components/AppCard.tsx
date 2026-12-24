@@ -1,6 +1,6 @@
 import { useAutoAnimate } from "@formkit/auto-animate/react";
+import { createClient } from "helix-cauldron";
 import Link from "next/link";
-import posthog from "posthog-js";
 
 import { useAppContextWithSchema } from "@calcom/app-store/EventTypeAppContext";
 import { useIsPlatform } from "@calcom/atoms/hooks/useIsPlatform";
@@ -13,6 +13,12 @@ import { Section } from "@calcom/ui/components/section";
 
 import type { AppCardApp } from "../types";
 import OmniInstallAppButton from "./OmniInstallAppButton";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
 
 export default function AppCard({
   app,
@@ -97,7 +103,7 @@ export default function AppCard({
                   size="sm"
                   disabled={!app.enabled || managedDisabled || disableSwitch}
                   onCheckedChange={(enabled) => {
-                    posthog.capture("event_type_app_switch_toggled", {
+                    cauldronClient.track("event_type_app_switch_toggled", {
                       app_slug: app.slug,
                       enabled: enabled,
                     });

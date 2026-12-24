@@ -32,7 +32,7 @@ import {
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { parseAsBoolean, useQueryState } from "nuqs";
-import posthog from "posthog-js";
+import { createClient } from "helix-cauldron";
 import { useMemo, useReducer, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -55,6 +55,12 @@ import { EditUserSheet } from "./EditSheet/EditUserSheet";
 import { InviteMemberModal } from "./InviteMemberModal";
 import type { UserTableAction, UserTableState, UserTableUser } from "./types";
 import { TableActions } from "./UserTableActions";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
 
 const initialState: UserTableState = {
   changeMemberRole: {
@@ -772,7 +778,7 @@ function UserListTableContent({
                       showModal: true,
                     },
                   });
-                  posthog.capture("add_organization_member_clicked");
+                  cauldronClient.track("add_organization_member_clicked");
                 }}
                 data-testid="new-organization-member-button">
                 {t("add")}

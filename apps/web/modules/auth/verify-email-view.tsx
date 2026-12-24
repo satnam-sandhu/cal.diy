@@ -1,8 +1,8 @@
 "use client";
 
+import { createClient } from "helix-cauldron";
 import { signOut, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import posthog from "posthog-js";
 import { useEffect } from "react";
 
 import { useFlagMap } from "@calcom/features/flags/context/provider";
@@ -13,6 +13,12 @@ import useEmailVerifyCheck from "@calcom/trpc/react/hooks/useEmailVerifyCheck";
 import { Button } from "@calcom/ui/components/button";
 import { EmptyScreen } from "@calcom/ui/components/empty-screen";
 import { showToast } from "@calcom/ui/components/toast";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
 
 const EMAIL_CLIENTS = [
   {
@@ -47,7 +53,7 @@ function VerifyEmailPage() {
 
   useEffect(() => {
     if (data?.isVerified) {
-      posthog.capture("verify_email_already_verified", {
+      cauldronClient.track("verify_email_already_verified", {
         onboarding_v3_enabled: flags["onboarding-v3"],
       });
       const gettingStartedPath = flags["onboarding-v3"] ? "/onboarding/getting-started" : "/getting-started";
@@ -88,7 +94,7 @@ function VerifyEmailPage() {
                     color="minimal"
                     loading={mutation.isPending}
                     onClick={() => {
-                      posthog.capture("verify_email_resend_clicked");
+                      cauldronClient.track("verify_email_resend_clicked");
                       showToast(t("send_email"), "success");
                       mutation.mutate();
                     }}>

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import posthog from "posthog-js";
+import { createClient } from "helix-cauldron";
 
 import { InstallAppButton } from "@calcom/app-store/InstallAppButton";
 import { isRedirectApp } from "@calcom/app-store/_utils/redirectApps";
@@ -21,6 +21,12 @@ import { Badge } from "@calcom/ui/components/badge";
 import { Button } from "@calcom/ui/components/button";
 import type { ButtonProps } from "@calcom/ui/components/button";
 import { showToast } from "@calcom/ui/components/toast";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
 
 interface AppCardProps {
   app: App;
@@ -59,7 +65,7 @@ export function AppCard({ app, credentials, searchText, userAdminTeams }: AppCar
   }, [app.name, searchText]);
 
   const handleAppInstall = () => {
-    posthog.capture("app_install_button_clicked", {
+    cauldronClient.track("app_install_button_clicked", {
       slug: app.slug,
       app_type: app.type,
       is_redirect: isRedirectApp(app.slug),
@@ -137,7 +143,7 @@ export function AppCard({ app, credentials, searchText, userAdminTeams }: AppCar
           className="flex w-32 grow justify-center"
           href={`/apps/${app.slug}`}
           onClick={() => {
-            posthog.capture("app_card_details_clicked", { slug: app.slug });
+            cauldronClient.track("app_card_details_clicked", { slug: app.slug });
           }}
           data-testid={`app-store-app-card-${app.slug}`}>
           {t("details")}
@@ -164,7 +170,7 @@ export function AppCard({ app, credentials, searchText, userAdminTeams }: AppCar
                     props = {
                       ...props,
                       onClick: (e) => {
-                        posthog.capture("app_install_button_clicked", {
+                        cauldronClient.track("app_install_button_clicked", {
                           slug: app.slug,
                           app_type: app.type,
                           is_redirect: isRedirectApp(app.slug),
@@ -201,7 +207,7 @@ export function AppCard({ app, credentials, searchText, userAdminTeams }: AppCar
                     props = {
                       ...props,
                       onClick: (e) => {
-                        posthog.capture("app_install_button_clicked", {
+                        cauldronClient.track("app_install_button_clicked", {
                           slug: app.slug,
                           app_type: app.type,
                           is_redirect: isRedirectApp(app.slug),

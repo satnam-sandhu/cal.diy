@@ -1,13 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import posthog from "posthog-js";
+import { createClient } from "helix-cauldron";
 
 import { useFlagMap } from "@calcom/features/flags/context/provider";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { Button } from "@calcom/ui/components/button";
 
 import { MailIcon } from "./MailIcon";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
 
 type CompanyEmailOrganizationBannerProps = {
   onDismissAction: () => void;
@@ -23,13 +29,13 @@ export const CompanyEmailOrganizationBanner = ({ onDismissAction }: CompanyEmail
       ? "/onboarding/organization/details?migrate=true"
       : "/settings/organizations/new";
 
-    posthog.capture("company_email_banner_upgrade_clicked");
+    cauldronClient.track("company_email_banner_upgrade_clicked");
 
     router.push(redirectPath);
   };
 
   const handleDismiss = () => {
-    posthog.capture("company_email_banner_dismissed");
+    cauldronClient.track("company_email_banner_dismissed");
     onDismissAction();
   };
 

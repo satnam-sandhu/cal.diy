@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useTransition } from "react";
 import { Toaster } from "sonner";
 import { z } from "zod";
-import posthog from "posthog-js";
+import { createClient } from "helix-cauldron";
 
 import { APP_NAME } from "@calcom/lib/constants";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
@@ -23,6 +23,12 @@ import { ConnectedVideoStep } from "@components/getting-started/steps-views/Conn
 import { SetupAvailability } from "@components/getting-started/steps-views/SetupAvailability";
 import UserProfile from "@components/getting-started/steps-views/UserProfile";
 import { UserSettings } from "@components/getting-started/steps-views/UserSettings";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
 
 const INITIAL_STEP = "user-settings";
 const BASE_STEPS = [
@@ -134,7 +140,7 @@ const OnboardingPage = (props: PageProps) => {
   };
 
   const goToNextStep = (wasSkipped: boolean = false) => {
-    posthog.capture("onboarding_step_completed", {
+    cauldronClient.track("onboarding_step_completed", {
       step: currentStep,
       step_index: currentStepIndex,
       from: from,
@@ -215,7 +221,7 @@ const OnboardingPage = (props: PageProps) => {
               color="minimal"
               data-testid="sign-out"
               onClick={() => {
-                posthog.capture("onboarding_sign_out_clicked", {
+                cauldronClient.track("onboarding_sign_out_clicked", {
                   step: currentStep,
                   step_index: currentStepIndex,
                 });

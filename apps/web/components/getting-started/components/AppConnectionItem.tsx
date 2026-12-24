@@ -1,6 +1,6 @@
+import { createClient } from "helix-cauldron";
 import Link from "next/link";
 import { useState } from "react";
-import posthog from "posthog-js";
 
 import { InstallAppButtonWithoutPlanCheck } from "@calcom/app-store/InstallAppButtonWithoutPlanCheck";
 import type { TDependencyData } from "@calcom/app-store/_appRegistry";
@@ -12,6 +12,12 @@ import { Badge } from "@calcom/ui/components/badge";
 import { Button } from "@calcom/ui/components/button";
 import { showToast } from "@calcom/ui/components/toast";
 import { ArrowRightIcon, CircleAlertIcon } from "@coss/ui/icons";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
 
 interface IAppConnectionItem {
   title: string;
@@ -110,7 +116,7 @@ const AppConnectionItem = (props: IAppConnectionItem) => {
                 ) : undefined
               }
               onClick={(event) => {
-                posthog.capture("onboarding_app_connect_clicked", {
+                cauldronClient.track("onboarding_app_connect_clicked", {
                   app_title: title,
                   app_type: type,
                   app_slug: slug,
