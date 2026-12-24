@@ -8,13 +8,19 @@ import type { IconName } from "@calcom/ui/components/icon";
 import { RadioAreaGroup } from "@calcom/ui/components/radio";
 import { AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
-import posthog from "posthog-js";
 import { useEffect, useRef, useTransition } from "react";
+import { createClient } from "helix-cauldron";
 import { OnboardingCard } from "../components/OnboardingCard";
 import { OnboardingLayout } from "../components/OnboardingLayout";
 import { OnboardingContinuationPrompt } from "../components/onboarding-continuation-prompt";
 import { PlanIcon } from "../components/plan-icon";
 import { type PlanType, useOnboardingStore } from "../store/onboarding-store";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
 
 type OnboardingViewProps = {
   userEmail: string;
@@ -70,7 +76,7 @@ export const OnboardingView = ({ userEmail }: OnboardingViewProps) => {
 
   const handleContinue = () => {
     if (selectedPlan) {
-      posthog.capture("onboarding_plan_continue_clicked", {
+      cauldronClient.track("onboarding_plan_continue_clicked", {
         plan_type: selectedPlan,
       });
     }
@@ -166,7 +172,7 @@ export const OnboardingView = ({ userEmail }: OnboardingViewProps) => {
                 onValueChange={(value) => {
                   const planType = value as PlanType;
                   setSelectedPlan(planType);
-                  posthog.capture("onboarding_plan_selected", {
+                  cauldronClient.track("onboarding_plan_selected", {
                     plan_type: planType,
                   });
                 }}

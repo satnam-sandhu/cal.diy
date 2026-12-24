@@ -2,8 +2,14 @@ import { IS_DUB_REFERRALS_ENABLED } from "@calcom/lib/constants";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { trpc } from "@calcom/trpc/react";
 import { showToast } from "@calcom/ui/components/toast";
-import posthog from "posthog-js";
+import { createClient } from "helix-cauldron";
 import type { NavigationItemType } from "./navigation/NavigationItem";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
 
 type BottomNavItemsProps = {
   publicPageUrl: string;
@@ -36,7 +42,7 @@ export function useBottomNavItems({ publicPageUrl }: BottomNavItemsProps): Navig
           href: "/refer",
           icon: "gift",
           onClick: () => {
-            posthog.capture("refer_and_earn_clicked");
+            cauldronClient.track("refer_and_earn_clicked");
           },
         }
       : null,

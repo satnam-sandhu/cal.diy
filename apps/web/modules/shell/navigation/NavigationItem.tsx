@@ -7,12 +7,18 @@ import type { IconName } from "@calcom/ui/components/icon";
 import { Icon } from "@calcom/ui/components/icon";
 import { SkeletonText } from "@calcom/ui/components/skeleton";
 import { Tooltip } from "@calcom/ui/components/tooltip";
+import { createClient } from "helix-cauldron";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import posthog from "posthog-js";
 import type React from "react";
 import { Fragment, useEffect, useState } from "react";
 import { useShouldDisplayNavigationItem } from "./useShouldDisplayNavigationItem";
+
+// Shared Cauldron client, created once at startup.
+const cauldronClient = createClient({
+  key: process.env.CAULDRON_KEY,
+  host: process.env.CAULDRON_HOST,
+});
 
 const usePersistedExpansionState = (itemName: string) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -33,7 +39,7 @@ const usePersistedExpansionState = (itemName: string) => {
 };
 
 const trackNavigationClick = (itemName: string, parentItemName?: string) => {
-  posthog.capture("navigation_item_clicked", {
+  cauldronClient.track("navigation_item_clicked", {
     item_name: itemName,
     parent_name: parentItemName,
   });
